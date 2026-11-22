@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171516">
+  <title>Owner profile | Hair by Sara</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../auth.css?v=owner-profile-20261123">
+</head>
+<body>
+  <header class="admin-topbar"><a class="wordmark" href="../../index.html"><span>Hair <i>by</i> Sara</span></a><div class="row-actions"><a class="profile-back" href="../dashboard/">Dashboard</a></div></header>
+  <main class="auth-page"><section class="auth-card"><p class="eyebrow">OWNER AREA</p><h1>Profile details</h1><p>Private details for the authorized salon owner account.</p><div class="profile-detail"><span>Email</span><strong id="profile-email">Checking owner access…</strong></div><div class="profile-detail"><span>Phone number</span><strong id="profile-phone">Checking owner access…</strong></div><p id="profile-message" class="auth-message" role="status"></p><button id="edit-profile" class="button button-outline" type="button">Edit details</button><form id="profile-form" hidden><label>Email<input id="profile-email-input" name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Phone number<input id="profile-phone-input" name="phone" type="tel" autocomplete="tel" maxlength="30"></label><p class="form-note">A change to your login email may require confirmation through your email inbox.</p><div class="row-actions"><button class="button" type="submit">Save profile details</button><button id="cancel-profile-edit" class="text-button" type="button">Cancel</button></div></form><div class="profile-detail"><span>Password</span><strong>Hidden for security</strong></div><p class="form-note">Passwords cannot be viewed. Use Change password to update it securely.</p><a class="button profile-change-link" href="change-password/">Change password</a><a class="back-link" href="../dashboard/">← Back to the owner dashboard</a></section></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../supabase-config.js"></script><script src="../../data-store.js"></script><script src="details.js"></script>
+</body>
+</html>

@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171516">
-  <title>Owner dashboard | Hair by Sara</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../auth.css">
+  <title>Owner dashboard | Hair by Sara</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../auth.css?v=owner-menu-20261123">
 </head>
 <body>
-  <header class="admin-topbar"><a class="wordmark" href="../../index.html"><span>Hair <i>by</i> Sara</span></a><div class="row-actions"><span class="eyebrow">OWNER DASHBOARD</span><button id="owner-logout" class="button button-small button-outline" type="button">Log out</button></div></header>
+  <header class="admin-topbar"><a class="wordmark" href="../../index.html"><span>Hair <i>by</i> Sara</span></a><div class="row-actions"><span class="eyebrow">OWNER DASHBOARD</span><div class="profile-menu-wrap"><button id="profile-menu-toggle" class="profile-icon" type="button" aria-label="Open owner menu" aria-haspopup="menu" aria-expanded="false" aria-controls="owner-profile-menu" title="Owner menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.25"></circle><path d="M5.5 20c.4-3.15 2.8-5 6.5-5s6.1 1.85 6.5 5"></path></svg></button><nav id="owner-profile-menu" class="profile-dropdown" role="menu" aria-label="Owner account" hidden><a role="menuitem" href="../profile/">Profile details</a><a role="menuitem" href="../profile/change-password/">Change password</a><button id="owner-logout" role="menuitem" type="button">Log out</button></nav></div></div></header>
   <main id="owner-stage" class="admin-stage" hidden><iframe id="owner-frame" class="admin-frame" title="Hair by Sara owner dashboard"></iframe></main>
   <p id="dashboard-auth-error" class="auth-message" role="status"></p>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../supabase-config.js"></script><script src="../../data-store.js"></script>
@@ -19,6 +19,13 @@
       try{const user=await window.HairBySaraDataStore.getUser();if(!user||!await window.HairBySaraDataStore.isOwner()){location.replace('../login/');return}stage.hidden=false;frame.src='../../index.html?owner=1'}
       catch{message.textContent='Owner access could not be verified. Please sign in again.';location.replace('../login/')}
     })();
+    const menuButton=document.querySelector('#profile-menu-toggle'),profileMenu=document.querySelector('#owner-profile-menu');
+    function setMenuOpen(open){profileMenu.hidden=!open;menuButton.setAttribute('aria-expanded',String(open));if(open)profileMenu.querySelector('[role="menuitem"]').focus()}
+    menuButton.onclick=()=>setMenuOpen(profileMenu.hidden);
+    document.addEventListener('click',event=>{if(!event.target.closest('.profile-menu-wrap'))setMenuOpen(false)});
+    const ownerFrame=document.querySelector('#owner-frame');
+    ownerFrame.addEventListener('load',()=>{try{ownerFrame.contentDocument.addEventListener('pointerdown',()=>setMenuOpen(false))}catch{}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!profileMenu.hidden){setMenuOpen(false);menuButton.focus()}});
     document.querySelector('#owner-logout').onclick=async()=>{try{await window.HairBySaraDataStore.signOut()}finally{location.replace('../login/')}};
   </script>
 </body>

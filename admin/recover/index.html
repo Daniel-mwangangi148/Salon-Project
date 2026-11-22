@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171516">
+  <title>Reset owner password | Hair by Sara</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../auth.css">
+</head>
+<body>
+  <header class="admin-topbar"><a class="wordmark" href="../../index.html"><span>Hair <i>by</i> Sara</span></a><span class="eyebrow">OWNER AREA</span></header>
+  <main class="auth-page"><section class="auth-card"><p class="eyebrow">HAIR BY SARA · OWNER</p><h1>Reset password</h1><p>Request a reset email at the owner address. Enter its one-time code, or open its reset link, to choose a new password.</p><p id="recovery-message" class="auth-message" role="status"></p>
+    <form id="recovery-request-form"><label>Owner email<input name="email" type="email" autocomplete="username" required></label><button class="button" type="submit">Send reset code</button></form>
+    <form id="recovery-password-form" hidden><label>Owner email<input name="email" type="email" autocomplete="username" readonly required></label><label data-recovery-code>Email code<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><label>New password<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></label><p class="form-note">Use at least 12 characters. An email code expires and can be used once. A reset link is verified automatically when opened.</p><button class="button" type="submit">Verify code and reset password</button><button id="resend-recovery-code" class="text-button" type="button">Send another code</button></form>
+    <a class="back-link" href="../login/">← Back to owner login</a>
+  </section></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../supabase-config.js"></script><script src="../../data-store.js"></script><script src="../recover.js"></script>
+</body>
+</html>

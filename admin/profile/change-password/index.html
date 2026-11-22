@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171516">
+  <title>Change owner password | Hair by Sara</title><link rel="icon" href="../../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../styles.css"><link rel="stylesheet" href="../../auth.css">
+</head>
+<body>
+  <header class="admin-topbar"><a class="wordmark" href="../../../index.html"><span>Hair <i>by</i> Sara</span></a><div class="row-actions"><a class="profile-back" href="../">Profile details</a><a class="profile-back" href="../../dashboard/">Dashboard</a></div></header>
+  <main class="auth-page"><section class="auth-card"><p class="eyebrow">OWNER AREA</p><h1>Change password</h1><p>Confirm your current password, then choose a new one.</p><div class="profile-detail"><span>Owner email</span><strong id="profile-email">Checking owner access…</strong></div><form id="change-password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></label><p class="form-note">Use at least 12 characters. Your current password is required to confirm the change.</p><p id="profile-message" class="auth-message" role="status"></p><button class="button" type="submit">Change password</button></form><a class="back-link" href="../">← Back to profile details</a></section></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../../supabase-config.js"></script><script src="../../../data-store.js"></script><script src="../../profile.js"></script>
+</body>
+</html>

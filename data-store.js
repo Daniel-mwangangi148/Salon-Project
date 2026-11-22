@@ -40,13 +40,14 @@ async function availableSlots(date){
   return rows.map(row=>String(row.slot).slice(0,5));
 }
 async function requestBooking(booking){
-  const rows=check(await getClient().rpc('request_booking',{
+  const {data,error}=await getClient().rpc('request_booking',{
     p_hairstyle_id:booking.styleId,p_client_name:booking.name,p_phone:booking.phone,
     p_booking_date:booking.date,p_booking_time:booking.time,p_email:booking.email||null
-  }));
-  return rows[0];
-}
-function extensionFor(blob,fileName){
+  });
+  if(error)throw error;
+  if(!Array.isArray(data)||!data[0]?.booking_id)throw new Error('The booking service did not return a confirmation.');
+  return data[0];
+}function extensionFor(blob,fileName){
   const type=(blob.type||'').toLowerCase();
   if(type==='image/jpeg')return'jpg';if(type==='image/png')return'png';if(type==='image/webp')return'webp';if(type==='image/avif')return'avif';if(type==='image/gif')return'gif';
   const match=String(fileName||'').toLowerCase().match(/\.(jpe?g|png|webp|avif|gif)$/);return match?match[1].replace('jpeg','jpg'):'jpg';
@@ -183,6 +184,44 @@ function subscribeToChanges(onChange,{ownerMode=false}={}){
 window.HairBySaraDataStore={
   key:KEY,readLocal,saveLocal,load,availableSlots,requestBooking,saveStyle,deleteStyle,updateBookingStatus,deleteBooking,saveWorkingHours,syncOwnerState,importBackup,exportBackup,subscribeToChanges,
   getUser,isOwner,
+  async updateOwnerProfile({email,phone}){
+    const user=await getUser();
+    if(!user||!await isOwner())throw new Error('Only the authorized salon owner can edit these details.');
+    const nextEmail=String(email||'').trim(),nextPhone=String(phone||'').trim();
+    if(!nextEmail)throw new Error('Enter an email address.');
+    if(nextPhone&& (nextPhone.length<5||nextPhone.length>30))throw new Error('Enter a phone number between 5 and 30 characters.');
+    const attributes={data:{...(user.user_metadata||{}),phone:nextPhone}};
+    const emailChangeRequested=nextEmail.toLowerCase()!==String(user.email||'').toLowerCase();
+    if(emailChangeRequested)attributes.email=nextEmail;
+    const {error}=await getClient().auth.updateUser(attributes);
+    if(error)throw error;
+    return{emailChangeRequested};
+  },
+  async changeOwnerPassword(currentPassword,newPassword){
+    if(!await isOwner())throw new Error('Only the authorized salon owner can change this password.');
+    const user=await getUser();
+    if(!user?.email)throw new Error('The owner account email could not be verified.');
+    const {error:reauthError}=await getClient().auth.signInWithPassword({email:user.email,password:currentPassword});
+    if(reauthError)throw new Error('The current password is incorrect.');
+    if(!await isOwner())throw new Error('Owner access could not be verified.');
+    const {error}=await getClient().auth.updateUser({password:newPassword});
+    if(error)throw error;
+  },
+  requestPasswordRecovery:email=>getClient().auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),
+  async verifyPasswordRecovery(email,code){
+    const {data,error}=await getClient().auth.verifyOtp({email,token:code,type:'recovery'});
+    if(error)throw error;
+    if(!await isOwner()){
+      await getClient().auth.signOut();
+      throw new Error('This account is not authorized for the owner dashboard.');
+    }
+    return data.user;
+  },
+  async setRecoveredPassword(newPassword){
+    if(!await isOwner())throw new Error('Only the authorized salon owner can change this password.');
+    const {error}=await getClient().auth.updateUser({password:newPassword});
+    if(error)throw error;
+  },
   signIn:(email,password)=>getClient().auth.signInWithPassword({email,password}),
   signOut:()=>getClient().auth.signOut()
 };

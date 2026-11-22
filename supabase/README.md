@@ -37,6 +37,21 @@ The website code for these features is ready, but they are not active on the hos
 
 4. The app must use Supabase Auth for sign-in before the protected dashboard can access owner data.
 
+## Owner password recovery
+
+The private owner dashboard menu links to `/admin/profile/` for the owner email and phone details, `/admin/profile/change-password/` to change the password after confirming the current password, and logout. Passwords cannot be retrieved or shown in plaintext. The owner login links to `/admin/recover/`, where the owner can complete recovery from either the email code or its reset link. A verified account without an `owner_profiles` entry is signed out and cannot finish the owner flow.
+
+Supabase's default reset email uses a link, which the app redirects to `/admin/recover/` and verifies before allowing a password change. Add the production `/admin/recover/` URL to **Authentication → URL Configuration → Redirect URLs**. To deliver a code instead, configure custom SMTP in **Authentication → Emails → SMTP Settings**. Supabase requires custom SMTP before template editing is enabled. Then update **Authentication → Emails → Templates → Reset Password** to use `{{ .Token }}` instead of `{{ .ConfirmationURL }}`. Suggested content:
+
+```html
+<h2>Hair by Sara password reset</h2>
+<p>Use this one-time code to reset the owner password:</p>
+<p style="font-size:24px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+<p>If you did not request this, ignore this email. Do not share the code.</p>
+```
+
+The code is single-use. Set the production Site URL and use a trusted custom SMTP provider before public launch so recovery emails are delivered reliably. Keep public sign-ups disabled.
+
 ## Browser settings
 
 The static browser app uses Supabase JS from the official CDN, the project URL, and the publishable key. The remote adapter supports catalogue/working-hour reads, public availability and booking requests, owner-authenticated dashboard reads/updates, and Storage uploads. The publishable key is intended for browser use only with RLS active. Never put a Supabase secret/service-role key in website files or Git.

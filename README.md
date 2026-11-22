@@ -8,6 +8,7 @@ A static website with no build step. It loads Supabase JS from a CDN for shared 
 - Booking form with date selection and daily time slots from 10:00 am to 7:00 pm
 - Owner dashboard for upcoming bookings, customer details, booking status management, style and price edits, grouped photo uploads, and working hours
 - Separate owner routes at `/admin/login/` and `/admin/dashboard/`
+- Owner-only account details at `/admin/profile/` and password changes at `/admin/profile/change-password/`; `/admin/recover/` verifies the reset email code or link before allowing a reset
 - Public navigation contains only client actions; owner access is available directly at `/admin/login/`
 - Shared Supabase data store used by public bookings and the private owner dashboard
 - Live Supabase Realtime updates for hairstyles, photos, working hours, and owner-visible appointments; connected pages refresh without reloading

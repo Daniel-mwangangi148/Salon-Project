@@ -1,0 +1,20 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Local Supabase CLI state
+supabase/.temp/
+supabase/.branches/
+
+# Local dependencies and build output
+node_modules/
+dist/
+
+# Salon exports contain customer details and uploaded photos
+hair-by-sara-backup-*.json
+hair-by-sara-bookings.csv
+
+# Operating system files
+.DS_Store
+Thumbs.db
