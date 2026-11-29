@@ -1,5 +1,4 @@
  (async()=>{'use strict';
-if(new URLSearchParams(location.search).get('local-backup')==='1')return;
 const ownerMode=new URLSearchParams(location.search).get('owner')==='1',store=window.HairBySaraDataStore;
 const seed=[['Knotless Braids',140],['Afro Kinky Twists',150],['Natural Hair Twists',80],['Big Braids',100],['French Curls',160],['Half Lines Half Cornrows',80],['Boho Braids',180],['Cornrows',50]].map((x,i)=>({id:`style-${i+1}`,name:x[0],price:x[1],images:[]}));
 const defaults={styles:seed,bookings:[],hours:{open:'10:00',close:'19:00'}},$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let state,databaseReady=true;

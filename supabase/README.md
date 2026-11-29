@@ -58,6 +58,6 @@ The static browser app uses Supabase JS from the official CDN, the project URL, 
 
 ## Protect existing salon data
 
-Do not clear `hairBySara.v1` from browser storage. Before moving to a different site origin, open the existing site with `?local-backup=1` and use the existing local owner passcode to download its data. This same-page backup route keeps access to the old browser storage and does not modify it. The owner dashboard also offers **Appointments → Export full backup**. Both files include styles, bookings, hours, original uploaded photo data, and crop settings. Keep the download private and retain the browser copy until the remote records have been checked. The owner dashboard can import a backup only when the shared database is empty; this avoids accidental overwrites or duplicate records.
+Do not clear `hairBySara.v1` from browser storage while checking for older local data. For routine backups of the shared salon data, use **Owner Dashboard → Appointments → Export full backup**. Keep the download private because it includes customer details and uploaded photos. Retain any browser copy until remote records have been checked. The owner dashboard can import a backup only when the shared database is empty; this avoids accidental overwrites or duplicate records.
 
 Free projects can pause after a week of low activity, and Free does not include automatic database backups. Export database backups regularly during development and early use.
