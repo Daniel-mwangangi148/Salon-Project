@@ -85,7 +85,14 @@ async function deleteStyle(styleId){
 }
 async function updateBookingStatus(bookingId,status){
   if(!await isOwner())throw new Error('Sign in with the authorized salon owner account before updating bookings.');
-  check(await getClient().from('bookings').update({status}).eq('id',bookingId));
+  const db=getClient();
+  check(await db.from('bookings').update({status}).eq('id',bookingId));
+  if(status!=='cancelled')return null;
+  try{
+    const {data,error}=await db.functions.invoke('notify-booking-cancelled',{body:{bookingId}});
+    if(error)return{sent:false,reason:'send_failed'};
+    return data||{sent:false,reason:'send_failed'};
+  }catch{return{sent:false,reason:'send_failed'}}
 }
 async function deleteBooking(bookingId){
   if(!await isOwner())throw new Error('Sign in with the authorized salon owner account before removing bookings.');

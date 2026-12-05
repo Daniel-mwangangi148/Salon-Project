@@ -24,6 +24,18 @@ For an existing project that already has the initial schema, apply these files i
 
 The website code for these features is ready, but they are not active on the hosted database until the corresponding SQL files have been run.
 
+## Cancellation email notices
+
+When the owner changes a booking to **Cancelled**, the dashboard calls the `notify-booking-cancelled` Edge Function. The function verifies the signed-in owner, reads the cancelled booking through owner-only RLS, and emails the customer if an email address was included with the booking. Bookings without an email remain cancelled and the dashboard asks the owner to contact the client by phone.
+
+Email delivery needs a Resend account, a verified sender domain/address, and the `RESEND_API_KEY` and `RESEND_FROM_EMAIL` Edge Function secrets. Never put these secrets in browser files or Git. From the salon project root (the folder containing `supabase/`), run `supabase functions deploy notify-booking-cancelled --project-ref vpfjmukogvymokdbrplp`, then set the secrets in the Supabase Dashboard under **Edge Functions → Secrets**. Keep JWT verification enabled for this function. If the function or email provider is unavailable, cancellation still saves and the owner dashboard displays a phone-contact warning.
+
+## Owner email for new bookings
+
+The `notify-new-booking` Edge Function sends the owner an email for each fresh booking request, including the client contact details, style, AUD price, date, time, and requested status. It is called by a Supabase Database Webhook after a booking row is inserted, so customer browsers cannot directly invoke the owner-email function. Old booking imports are ignored.
+
+Deploy the function with `supabase functions deploy notify-new-booking --project-ref vpfjmukogvymokdbrplp`. Set `OWNER_NOTIFICATION_EMAIL` to the salon owner's inbox and `BOOKING_WEBHOOK_SECRET` to a long random value in **Edge Functions → Secrets**. Reuse `RESEND_API_KEY` and `RESEND_FROM_EMAIL` from the cancellation email setup. Then create a Database Webhook for `public.bookings` → **INSERT** that sends a POST to `https://vpfjmukogvymokdbrplp.supabase.co/functions/v1/notify-new-booking`, with the header `x-booking-webhook-secret` set to the same random value. The function has JWT verification disabled because the database webhook is not a user session; its secret header is checked before it reads any booking. Never add the secret values to Git or website files.
+
 ## Owner account
 
 1. Create/invite the owner user in Supabase Authentication. Turn off public sign-up once the owner account has been created.

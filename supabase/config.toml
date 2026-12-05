@@ -1,0 +1,5 @@
+[functions.notify-booking-cancelled]
+verify_jwt = true
+
+[functions.notify-new-booking]
+verify_jwt = false

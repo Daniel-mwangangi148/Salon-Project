@@ -16,6 +16,8 @@ A static website with no build step. It loads Supabase JS from a CDN for shared 
 - Client photo gallery for each hairstyle, with horizontal swipe/scroll, previous/next arrows, and a position indicator
 - Per-photo crop position, zoom, and rotation controls with preview, save, and reset
 - Booking requests are submitted through a Supabase database function when the database is configured; unavailable slots are rejected by the database
+- Owner cancellation notices are sent to the client's booking email through an owner-verified Supabase Edge Function; provider setup is documented in `supabase/README.md`
+- Owner email alerts for new booking requests use a Supabase Database Webhook and Edge Function; setup is documented in `supabase/README.md`
 - CSV booking export and full JSON backup from the owner dashboard (including customer details, original photos, and crop settings)
 - Favicon, Privacy Policy, and Terms & Conditions
 - Charcoal and pink styling with text-only salon branding
