@@ -20,6 +20,7 @@ A static website with no build step. It loads Supabase JS from a CDN for shared 
 - Owner email alerts for new booking requests use a Supabase Database Webhook and Edge Function; setup is documented in `supabase/README.md`
 - CSV booking export and full JSON backup from the owner dashboard (including customer details, original photos, and crop settings)
 - Favicon, Privacy Policy, and Terms & Conditions
+- Search metadata for “Hair by Sarah” and the alternate “Hair by Sara” name, salon structured data, sitemap, and no-index directives on owner pages
 - Charcoal and pink styling with text-only salon branding
 
 ## Current limits
@@ -29,3 +30,5 @@ Add the salon's real photos in **Owner dashboard → Styles & photos**. Each ima
 Supabase is configured in `supabase-config.js` with the project URL and publishable key. Apply the SQL migrations in `supabase/migrations/` in order and authorize an owner Auth account before shared data is available. Realtime catalogue updates require the `202611170002_realtime_salon_updates.sql` migration. Until migrations are applied, the public catalogue can fall back to existing browser data for viewing, but online booking is disabled. Existing `hairBySara.v1` data remains in the browser until an owner deliberately imports a backup into an empty Supabase database. Owner sign-in uses Supabase Auth and owner-only policies. Free Supabase projects can pause and do not include automatic database backups. No online payments are implemented. See `supabase/README.md` for setup and migration steps.
 
 Sign in at `/admin/login/` with the owner account configured in Supabase Authentication. Unauthenticated or non-owner visits to `/admin/dashboard/` return to login. Use an HTTPS or localhost URL for the owner routes; opening nested pages as `file://` documents may isolate browser storage between files.
+
+The public salon page is described as “Hair by Sarah” with “Hair by Sara” as an alternate name. Owner pages include no-index directives. To request indexing, verify the public URL in Google Search Console and submit `https://daniel-mwangangi148.github.io/Salon-Project/sitemap.xml`, then request indexing for the homepage. Search engines choose when and whether to show a page; browser updates do not guarantee a search result.
