@@ -1,4 +1,4 @@
-# Hair by Sara
+# Hair by Sarah
 
 A static website with no build step. It loads Supabase JS from a CDN for shared data and owner authentication. Serve it over HTTPS or localhost for Supabase Auth; `file://` mode is only a local preview and browser storage may be isolated by page.
 

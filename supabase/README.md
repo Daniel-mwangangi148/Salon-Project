@@ -21,6 +21,7 @@ For an existing project that already has the initial schema, apply these files i
 
 1. `migrations/202611170001_one_active_booking_per_customer_per_day.sql` blocks a phone number from holding more than one requested or confirmed booking on a date. Cancelled and completed bookings do not block a new request. This migration leaves existing bookings untouched.
 2. `migrations/202611170002_realtime_salon_updates.sql` adds the salon tables to Supabase Realtime so connected client pages and owner dashboards receive live changes without reloading.
+3. `migrations/202612050001_service_duration_overlap_protection.sql` adds editable service durations, initially 60 minutes for existing styles, and prevents requested or confirmed appointments from overlapping. While a booking is marked Started, same-day availability is hidden; marking it Finished reopens remaining future slots. The owner can adjust each estimate under **Styles & photos**. Apply this migration before deploying the matching website changes.
 
 The website code for these features is ready, but they are not active on the hosted database until the corresponding SQL files have been run.
 
@@ -56,7 +57,7 @@ The private owner dashboard menu links to `/admin/profile/` for the owner email 
 Supabase's default reset email uses a link, which the app redirects to `/admin/recover/` and verifies before allowing a password change. Add the production `/admin/recover/` URL to **Authentication → URL Configuration → Redirect URLs**. To deliver a code instead, configure custom SMTP in **Authentication → Emails → SMTP Settings**. Supabase requires custom SMTP before template editing is enabled. Then update **Authentication → Emails → Templates → Reset Password** to use `{{ .Token }}` instead of `{{ .ConfirmationURL }}`. Suggested content:
 
 ```html
-<h2>Hair by Sara password reset</h2>
+<h2>Hair by Sarah password reset</h2>
 <p>Use this one-time code to reset the owner password:</p>
 <p style="font-size:24px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
 <p>If you did not request this, ignore this email. Do not share the code.</p>

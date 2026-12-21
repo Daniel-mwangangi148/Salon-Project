@@ -84,8 +84,8 @@ Deno.serve(async (request) => {
   const customerName = typeof customer?.name === "string" && customer.name.trim() ? customer.name.trim() : "there";
   const time = formatTime(booking.booking_time);
   const date = booking.booking_date;
-  const text = `Hi ${customerName},\n\nYour Hair by Sara appointment has been cancelled.\n\nStyle: ${booking.hairstyle_name}\nDate: ${date}\nTime: ${time}\n\nPlease call 0413 325 647 if you would like to discuss the change or make another booking.\n\nHair by Sara`;
-  const html = `<p>Hi ${escapeHtml(customerName)},</p><p>Your Hair by Sara appointment has been cancelled.</p><p><strong>Style:</strong> ${escapeHtml(booking.hairstyle_name)}<br><strong>Date:</strong> ${escapeHtml(date)}<br><strong>Time:</strong> ${escapeHtml(time)}</p><p>Please call <a href="tel:0413325647">0413 325 647</a> if you would like to discuss the change or make another booking.</p><p>Hair by Sara</p>`;
+  const text = `Hi ${customerName},\n\nYour Hair by Sarah appointment has been cancelled.\n\nStyle: ${booking.hairstyle_name}\nDate: ${date}\nTime: ${time}\n\nPlease call 0413 325 647 if you would like to discuss the change or make another booking.\n\nHair by Sarah`;
+  const html = `<p>Hi ${escapeHtml(customerName)},</p><p>Your Hair by Sarah appointment has been cancelled.</p><p><strong>Style:</strong> ${escapeHtml(booking.hairstyle_name)}<br><strong>Date:</strong> ${escapeHtml(date)}<br><strong>Time:</strong> ${escapeHtml(time)}</p><p>Please call <a href="tel:0413325647">0413 325 647</a> if you would like to discuss the change or make another booking.</p><p>Hair by Sarah</p>`;
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -93,7 +93,7 @@ Deno.serve(async (request) => {
     body: JSON.stringify({
       from: fromEmail,
       to: [email],
-      subject: "Update to your Hair by Sara appointment",
+      subject: "Update to your Hair by Sarah appointment",
       text,
       html,
     }),

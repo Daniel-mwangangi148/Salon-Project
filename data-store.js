@@ -20,23 +20,24 @@ async function isOwner(){
 async function load(defaults,{ownerMode=false}={}){
   const db=getClient();
   if(ownerMode&&!await isOwner())throw new Error('This account does not have owner access.');
-  const styles=check(await db.from('hairstyles').select('id,name,price_aud,display_order,hairstyle_images(id,storage_path,file_name,display_order,adjustments)').order('display_order',{ascending:true}));
+  const styles=check(await db.from('hairstyles').select('id,name,price_aud,duration_minutes,display_order,hairstyle_images(id,storage_path,file_name,display_order,adjustments)').order('display_order',{ascending:true}));
   const hours=check(await db.from('working_hours').select('day_of_week,is_open,open_time,close_time').order('day_of_week',{ascending:true}));
-  const mappedStyles=styles.map(style=>({id:style.id,name:style.name,price:Number(style.price_aud),images:(style.hairstyle_images||[]).sort((a,b)=>a.display_order-b.display_order).map(image=>({
+  const mappedStyles=styles.map(style=>({id:style.id,name:style.name,price:Number(style.price_aud),duration:Number(style.duration_minutes)||60,images:(style.hairstyle_images||[]).sort((a,b)=>a.display_order-b.display_order).map(image=>({
     id:image.id,name:image.file_name,storagePath:image.storage_path,
     data:db.storage.from(BUCKET).getPublicUrl(image.storage_path).data.publicUrl,
     adjustments:image.adjustments||{x:50,y:50,zoom:1,rotation:0,panX:0,panY:0}
   }))}));
   let bookings=[];
   if(ownerMode){
-    const rows=check(await db.from('bookings').select('id,customer_id,hairstyle_id,hairstyle_name,price_aud,booking_date,booking_time,status,created_at,customers(name,phone,email)').order('booking_date',{ascending:true}).order('booking_time',{ascending:true}));
-    bookings=rows.map(row=>{const customer=row.customers||{};return{id:row.id,customer_id:row.customer_id,style_id:row.hairstyle_id,style:row.hairstyle_name,price:Number(row.price_aud),name:customer.name||'',phone:customer.phone||'',email:customer.email||'',date:row.booking_date,time:String(row.booking_time).slice(0,5),status:row.status,created:row.created_at}});
+    const rows=check(await db.from('bookings').select('id,customer_id,hairstyle_id,hairstyle_name,price_aud,duration_minutes,booking_date,booking_time,status,created_at,customers(name,phone,email)').order('booking_date',{ascending:true}).order('booking_time',{ascending:true}));
+    bookings=rows.map(row=>{const customer=row.customers||{};return{id:row.id,customer_id:row.customer_id,style_id:row.hairstyle_id,style:row.hairstyle_name,price:Number(row.price_aud),duration:Number(row.duration_minutes)||60,name:customer.name||'',phone:customer.phone||'',email:customer.email||'',date:row.booking_date,time:String(row.booking_time).slice(0,5),status:row.status,created:row.created_at}});
   }
   const open=hours.find(hour=>hour.is_open);
   return{styles:mappedStyles,bookings,hours:open?{open:String(open.open_time).slice(0,5),close:String(open.close_time).slice(0,5)}:defaults.hours};
 }
-async function availableSlots(date){
-  const rows=check(await getClient().rpc('get_available_slots',{p_booking_date:date}));
+async function availableSlots(date,styleId){
+  if(!styleId)return[];
+  const rows=check(await getClient().rpc('get_available_slots',{p_booking_date:date,p_hairstyle_id:styleId}));
   return rows.map(row=>String(row.slot).slice(0,5));
 }
 async function requestBooking(booking){
@@ -61,7 +62,7 @@ async function imageBlob(image){
 async function saveStyle(style,displayOrder=0){
   if(!await isOwner())throw new Error('Sign in with the authorized salon owner account before saving.');
   const db=getClient();
-  check(await db.from('hairstyles').upsert({id:String(style.id),name:style.name,price_aud:Number(style.price),display_order:displayOrder,is_active:true,updated_at:new Date().toISOString()},{onConflict:'id'}));
+  check(await db.from('hairstyles').upsert({id:String(style.id),name:style.name,price_aud:Number(style.price),duration_minutes:Number(style.duration)||60,display_order:displayOrder,is_active:true,updated_at:new Date().toISOString()},{onConflict:'id'}));
   const imageRows=[];
   for(let index=0;index<(style.images||[]).length;index++){
     const image=style.images[index];image.id=image.id||await deterministicUuid(String(style.id)+'/'+index+'/'+String(image.name||''));
@@ -108,7 +109,7 @@ async function saveWorkingHours(hours){
 async function syncOwnerState(state,preserveExisting=false){
   if(!await isOwner())throw new Error('Sign in with the authorized salon owner account before saving.');
   const db=getClient(),styles=state.styles||[],bookings=state.bookings||[];
-  const styleRows=styles.map((style,index)=>({id:String(style.id),name:style.name,price_aud:Number(style.price),display_order:index,is_active:true,updated_at:new Date().toISOString()}));
+  const styleRows=styles.map((style,index)=>({id:String(style.id),name:style.name,price_aud:Number(style.price),duration_minutes:Number(style.duration)||60,display_order:index,is_active:true,updated_at:new Date().toISOString()}));
   if(styleRows.length)check(await db.from('hairstyles').upsert(styleRows,{onConflict:'id'}));
   const imageRows=[];
   for(const style of styles){
@@ -130,7 +131,7 @@ async function syncOwnerState(state,preserveExisting=false){
     const originalId=String(booking.id||`${booking.date}/${booking.time}/${booking.phone||booking.name||''}`);
     if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(originalId))booking.id=await deterministicUuid('booking/'+originalId);
     if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(booking.customer_id||'')))booking.customer_id=await deterministicUuid('customer/'+originalId);
-    if(!['requested','confirmed','completed','cancelled'].includes(booking.status))booking.status='requested';
+    if(!['requested','confirmed','in_progress','completed','cancelled'].includes(booking.status))booking.status='requested';
     validBookings.push(booking);
   }
   const customerRows=validBookings.map(booking=>({id:booking.customer_id||booking.id,name:booking.name||'Client',phone:booking.phone||'',email:booking.email||null}));
@@ -138,7 +139,7 @@ async function syncOwnerState(state,preserveExisting=false){
   const bookingRows=validBookings.map(booking=>({
     id:booking.id,customer_id:booking.customer_id||booking.id,
     hairstyle_id:booking.style_id||styleByName.get(booking.style)||null,
-    hairstyle_name:booking.style||'Hairstyle',price_aud:Number(booking.price)||0,
+    hairstyle_name:booking.style||'Hairstyle',price_aud:Number(booking.price)||0,duration_minutes:Number(booking.duration)||60,
     booking_date:booking.date,booking_time:booking.time,status:booking.status||'requested',
     created_at:booking.created||new Date().toISOString()
   }));
@@ -149,14 +150,14 @@ async function syncOwnerState(state,preserveExisting=false){
 }
 async function importBackup(backup){
   const source=backup?.format==='hair-by-sara-local-backup-v1'?backup.data:backup;
-  if(!source||!Array.isArray(source.styles)||!Array.isArray(source.bookings)||!source.hours)throw new Error('That file is not a Hair by Sara data backup.');
+  if(!source||!Array.isArray(source.styles)||!Array.isArray(source.bookings)||!source.hours)throw new Error('That file is not a Hair by Sarah data backup.');
   if(!await isOwner())throw new Error('Only the signed-in owner can import salon data.');
   const data=structuredClone(source);
   for(const booking of data.bookings){
     const originalId=String(booking.id||`${booking.date}/${booking.time}/${booking.phone||booking.name||''}`);
     if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(originalId))booking.id=await deterministicUuid('booking/'+originalId);
     if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(booking.customer_id||'')))booking.customer_id=await deterministicUuid('customer/'+originalId);
-    if(!['requested','confirmed','completed','cancelled'].includes(booking.status))booking.status='requested';
+    if(!['requested','confirmed','in_progress','completed','cancelled'].includes(booking.status))booking.status='requested';
   }
   const db=getClient();
   const [styles,bookings]=await Promise.all([

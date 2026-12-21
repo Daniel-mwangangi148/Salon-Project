@@ -1,4 +1,4 @@
--- Hair by Sara schema for Supabase. Apply after choosing the salon timezone.
+-- Hair by Sarah schema for Supabase. Apply after choosing the salon timezone.
 create schema if not exists private;
 
 create table if not exists public.owner_profiles (

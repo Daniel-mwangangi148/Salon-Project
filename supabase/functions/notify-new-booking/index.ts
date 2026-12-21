@@ -80,8 +80,8 @@ Deno.serve(async (request) => {
   const date = booking.booking_date;
   const time = formatTime(booking.booking_time);
   const price = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(Number(booking.price_aud));
-  const text = `A new booking request was received.\n\nClient: ${name}\nPhone: ${phone}\nEmail: ${email}\nStyle: ${booking.hairstyle_name}\nPrice: ${price}\nDate: ${date}\nTime: ${time}\nStatus: Requested\n\nOpen the private Hair by Sara dashboard to review the request.`;
-  const html = `<p>A new booking request was received.</p><p><strong>Client:</strong> ${escapeHtml(name)}<br><strong>Phone:</strong> ${escapeHtml(phone)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Style:</strong> ${escapeHtml(booking.hairstyle_name)}<br><strong>Price:</strong> ${escapeHtml(price)}<br><strong>Date:</strong> ${escapeHtml(date)}<br><strong>Time:</strong> ${escapeHtml(time)}<br><strong>Status:</strong> Requested</p><p>Open the private Hair by Sara dashboard to review the request.</p>`;
+  const text = `A new booking request was received.\n\nClient: ${name}\nPhone: ${phone}\nEmail: ${email}\nStyle: ${booking.hairstyle_name}\nPrice: ${price}\nDate: ${date}\nTime: ${time}\nStatus: Requested\n\nOpen the private Hair by Sarah dashboard to review the request.`;
+  const html = `<p>A new booking request was received.</p><p><strong>Client:</strong> ${escapeHtml(name)}<br><strong>Phone:</strong> ${escapeHtml(phone)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Style:</strong> ${escapeHtml(booking.hairstyle_name)}<br><strong>Price:</strong> ${escapeHtml(price)}<br><strong>Date:</strong> ${escapeHtml(date)}<br><strong>Time:</strong> ${escapeHtml(time)}<br><strong>Status:</strong> Requested</p><p>Open the private Hair by Sarah dashboard to review the request.</p>`;
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -93,7 +93,7 @@ Deno.serve(async (request) => {
     body: JSON.stringify({
       from: fromEmail,
       to: [ownerEmail],
-      subject: "New Hair by Sara booking request",
+      subject: "New Hair by Sarah booking request",
       text,
       html,
     }),
